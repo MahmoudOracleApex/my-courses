@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>كورساتي</title>
+<meta name="theme-color" content="#1d4ed8">
+<meta name="description" content="كورساتي الصوتية: مدير بجد واقتصاد على الماشي">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="كورساتي">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="app.css?v=1">
+</head>
+<body>
+<header class="topbar">
+  <button class="icon-btn" id="backBtn" aria-label="رجوع" hidden>
+    <svg viewBox="0 0 24 24" width="24" height="24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <h1 id="pageTitle">كورساتي</h1>
+</header>
+
+<main id="view" tabindex="-1"></main>
+
+<div class="mini" id="mini" hidden>
+  <div class="mini-progress"><span id="miniBar"></span></div>
+  <button class="mini-info" id="miniOpen" aria-label="افتح المشغل">
+    <span class="mini-title" id="miniTitle"></span>
+    <span class="mini-sub" id="miniSub"></span>
+  </button>
+  <button class="icon-btn play-sm" id="miniPlay" aria-label="تشغيل"></button>
+</div>
+
+<section class="player" id="player" hidden aria-label="المشغل">
+  <div class="player-head">
+    <button class="icon-btn" id="playerClose" aria-label="قفل المشغل">
+      <svg viewBox="0 0 24 24" width="26" height="26"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <span class="player-course" id="pCourse"></span>
+    <span style="width:44px"></span>
+  </div>
+  <div class="player-body">
+    <div class="cover" id="pCover"><svg viewBox="0 0 24 24" width="64" height="64"><path d="M4 14v-2a8 8 0 0116 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="13" width="4" height="7" rx="1.5" fill="currentColor"/><rect x="17" y="13" width="4" height="7" rx="1.5" fill="currentColor"/></svg></div>
+    <h2 class="p-title" id="pTitle"></h2>
+    <p class="p-module" id="pModule"></p>
+    <input type="range" id="seek" min="0" max="1000" value="0" step="1" aria-label="مكان التشغيل">
+    <div class="times"><span id="tCur">0:00</span><span id="tDur">0:00</span></div>
+    <div class="controls">
+      <button class="icon-btn ctl" id="prevBtn" aria-label="الحلقة اللي فاتت"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M6 5v14M18 5l-9 7 9 7z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
+      <button class="icon-btn ctl" id="back15" aria-label="ارجع ١٥ ثانية"><span class="skip">١٥-</span></button>
+      <button class="play-lg" id="playBtn" aria-label="تشغيل"></button>
+      <button class="icon-btn ctl" id="fwd30" aria-label="قدم ٣٠ ثانية"><span class="skip">٣٠+</span></button>
+      <button class="icon-btn ctl" id="nextBtn" aria-label="الحلقة اللي بعدها"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M18 5v14M6 5l9 7-9 7z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
+    </div>
+    <div class="extras">
+      <button class="chip" id="speedBtn">السرعة ١×</button>
+      <button class="chip" id="doneBtn">علّم إنها خلصت</button>
+      <button class="chip" id="sleepBtn">مؤقت النوم</button>
+    </div>
+    <div class="notes md" id="pNotes"></div>
+  </div>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<audio id="audio" preload="metadata"></audio>
+<script src="app.js?v=1"></script>
+</body>
+</html>
