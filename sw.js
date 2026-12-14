@@ -1,8 +1,8 @@
 /* Service worker: يخلي التطبيق يفتح من غير نت ويشغل الحلقات المتنزلة */
-const SHELL = 'shell-v1';
+const SHELL = 'shell-v2';
 const AUDIO_CACHE = 'audio-v1';
-const CONTENT = 'content-v1';
-const SHELL_FILES = ['./', 'index.html', 'app.css?v=1', 'app.js?v=1', 'manifest.webmanifest',
+const CONTENT = 'content-v2';
+const SHELL_FILES = ['./', 'index.html', 'app.css?v=2', 'app.js?v=2', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -38,7 +38,7 @@ async function audioResponse(req) {
 async function networkFirst(req, cacheName) {
   try {
     const res = await fetch(req, { cache: 'no-cache' });
-    if (res.ok) (await caches.open(cacheName)).put(req, res.clone());
+    if (res.ok && res.headers.get('content-length') !== '0') (await caches.open(cacheName)).put(req, res.clone());
     return res;
   } catch (e) {
     const c = await caches.match(req, { ignoreSearch: true });
