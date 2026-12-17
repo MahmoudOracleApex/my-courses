@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face{font-family:Cairo;font-weight:400;src:url(fonts/cairo-arabic-400-normal.woff2);unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E}
+@font-face{font-family:Cairo;font-weight:600;src:url(fonts/cairo-arabic-600-normal.woff2);unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E}
+@font-face{font-family:Cairo;font-weight:700;src:url(fonts/cairo-arabic-700-normal.woff2);unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E}
+@font-face{font-family:Cairo;font-weight:800;src:url(fonts/cairo-arabic-800-normal.woff2);unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E}
+@font-face{font-family:Cairo;font-weight:400;src:url(fonts/cairo-latin-400-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Cairo;font-weight:600 700;src:url(fonts/cairo-latin-700-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Cairo;font-weight:800;src:url(fonts/cairo-latin-800-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F}
+:root{--bg:#0d1a2b;--card:#15263d;--line:#2a4060;--txt:#eef3fa;--mut:#8fa3bf;
+--A:#2ec4b6;--L:#ff9f1c;--E:#a78bfa;--dr:#4cc9f0;--cr:#ffb703;--ok:#3ddc97;--bad:#ff5d73}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg);color:var(--txt);font-family:Cairo,sans-serif}
+#bg{position:absolute;inset:0;background:radial-gradient(1200px 700px at 80% 10%,#1b3354 0%,transparent 60%),radial-gradient(900px 600px at 10% 100%,#142a45 0%,transparent 60%),var(--bg)}
+#grid{position:absolute;inset:0;opacity:.08;background-image:linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px);background-size:80px 80px}
+.scene{position:absolute;inset:0;opacity:0}
+.a{position:absolute;opacity:0;will-change:transform,opacity}
+.card{background:var(--card);border:2px solid var(--line);border-radius:28px}
+.num{font-feature-settings:"tnum";direction:ltr;unicode-bidi:isolate;display:inline-block}
+#hud{position:absolute;top:34px;right:60px;font-size:28px;color:var(--mut);font-weight:600}
+#hud b{color:var(--txt)}
+#prog{position:absolute;bottom:0;right:0;height:8px;background:linear-gradient(90deg,var(--E),var(--A));}
+.h1{font-size:96px;font-weight:800}
+.h2{font-size:64px;font-weight:800}
+.h3{font-size:46px;font-weight:700}
+.p{font-size:38px;font-weight:600;color:var(--mut)}
+.center{left:0;right:0;text-align:center}
+/* scene B */
+.step{width:340px;height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.step .n{width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:800;color:#0d1a2b}
+.step .t{font-size:54px;font-weight:800}
+.step .s{font-size:28px;color:var(--mut);font-weight:600}
+.user{width:520px;white-space:nowrap;height:230px;display:flex;align-items:center;gap:26px;padding:0 34px}
+.user .t{font-size:40px;font-weight:800}
+.user .s{font-size:28px;color:var(--mut);font-weight:600}
+/* equation */
+.eqbox{height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:32px;border:4px solid}
+.eqbox .t{white-space:nowrap;font-size:60px;font-weight:800}
+.eqbox .s{font-size:30px;font-weight:600;color:var(--mut)}
+.op{font-size:120px;font-weight:800;color:var(--mut)}
+.chip{font-size:30px;font-weight:700;padding:6px 22px;border-radius:40px;background:#ffffff14;border:2px solid #ffffff22}
+/* scene E */
+.panel{position:absolute;top:300px;height:560px;padding:26px 30px;border-radius:28px;background:var(--card);border:3px solid}
+.panel .hd{font-size:44px;font-weight:800;text-align:center;margin-bottom:14px}
+.row{position:absolute;left:30px;right:30px;height:70px;display:flex;align-items:center;justify-content:space-between;font-size:36px;font-weight:700;border-bottom:2px dashed #ffffff18}
+.row .v{font-size:36px}
+.delta{position:absolute;left:160px;top:16px;font-size:22px;font-weight:800;padding:0 14px;border-radius:30px;color:#0d1a2b}
+.tot{position:absolute;left:30px;right:30px;bottom:24px;height:84px;border-radius:18px;display:flex;align-items:center;justify-content:space-between;padding:0 26px;font-size:40px;font-weight:800;color:#0d1a2b}
+/* T accounts */
+.T{position:absolute}
+.T .ttl{text-align:center;font-weight:800;border-bottom:6px solid var(--txt);padding-bottom:8px}
+.T .bar{position:absolute;width:6px;background:var(--txt);left:50%;margin-left:-3px}
+.T .lbl{position:absolute;font-weight:800}
+.ent{position:absolute;display:flex;flex-direction:column;align-items:center}
+.ent .v{font-weight:800;line-height:1.15}
+.ent .s{color:var(--mut);font-weight:600;line-height:1.2}
+.rule{width:640px;padding:30px 40px}
+.rule .hd{font-size:48px;font-weight:800;text-align:center;margin-bottom:20px}
+.rule .it{font-size:44px;font-weight:700;text-align:center;padding:12px;margin:12px 0;border-radius:18px;background:#ffffff0d}
+.recap{width:1500px;height:150px;display:flex;align-items:center;gap:40px;padding:0 50px;font-size:46px;font-weight:700}
+.recap .n{flex:none;width:96px;height:96px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:54px;font-weight:800;color:#0d1a2b}
+</style>
+</head>
+<body>
+<div id="bg"></div><div id="grid"></div>
+
+<!-- ============ A: intro ============ -->
+<div class="scene" id="sA">
+  <div class="a center" id="a_kick" style="top:170px"><span class="chip" style="color:var(--A)">كورس المحاسبة من الصفر · الدرس 1</span></div>
+  <div class="a center h1" id="a_title" style="top:250px">الأساس اللي المحاسبة كلها مبنية عليه</div>
+  <div class="a center p" id="a_sub" style="top:440px">المعادلة المحاسبية · المدين والدائن · حساب T</div>
+  <div class="a card" id="a_delta" style="left:310px;top:560px;width:1300px;white-space:nowrap;height:300px;display:flex;align-items:center;gap:50px;padding:0 60px">
+    <svg width="200" height="200" viewBox="0 0 200 200"><rect x="20" y="90" width="160" height="22" rx="6" fill="#a78bfa"/><rect x="34" y="112" width="14" height="70" fill="#a78bfa"/><rect x="152" y="112" width="14" height="70" fill="#a78bfa"/><rect x="104" y="116" width="44" height="40" rx="4" fill="#7c5fe0"/><circle cx="74" cy="44" r="22" fill="#2ec4b6"/><path d="M40 92 q34-48 68 0z" fill="#2ec4b6"/></svg>
+    <div><div style="font-size:66px;font-weight:800">شركة دلتا للأثاث المكتبي</div>
+    <div style="font-size:36px;color:var(--mut);font-weight:600;margin-top:8px">صاحبها: الأستاذ كريم · بتشتري مكاتب وكراسي وتبيعها</div></div>
+  </div>
+</div>
+
+<!-- ============ B: what is accounting ============ -->
+<div class="scene" id="sB">
+  <div class="a center h2" id="b_q" style="top:110px">يعني إيه محاسبة؟</div>
+  <div id="b_steps" style="position:absolute;top:290px;left:120px;right:120px;height:320px">
+    <div class="a card step" id="b_s1" style="right:0"><div class="n" style="background:var(--A)">1</div><div class="t">نسجّل</div><div class="s">كل عملية حصلت</div></div>
+    <div class="a card step" id="b_s2" style="right:440px"><div class="n" style="background:var(--dr)">2</div><div class="t">نصنّف</div><div class="s">كل حاجة في درجها</div></div>
+    <div class="a card step" id="b_s3" style="right:880px"><div class="n" style="background:var(--L)">3</div><div class="t">نلخّص</div><div class="s">في تقارير</div></div>
+    <div class="a card step" id="b_s4" style="right:1320px"><div class="n" style="background:var(--E)">4</div><div class="t">نوصّل</div><div class="s">للي محتاجها</div></div>
+  </div>
+  <div class="a card user" id="b_u1" style="right:120px;top:720px"><svg width="110" height="110" viewBox="0 0 100 100"><circle cx="50" cy="32" r="20" fill="#2ec4b6"/><path d="M14 92 q36-62 72 0z" fill="#2ec4b6"/></svg><div><div class="t">صاحب الشركة</div><div class="s">كسبت ولا خسرت؟</div></div></div>
+  <div class="a card user" id="b_u2" style="right:700px;top:720px"><svg width="110" height="110" viewBox="0 0 100 100"><path d="M10 38 L50 12 L90 38z" fill="#4cc9f0"/><rect x="18" y="42" width="10" height="38" fill="#4cc9f0"/><rect x="45" y="42" width="10" height="38" fill="#4cc9f0"/><rect x="72" y="42" width="10" height="38" fill="#4cc9f0"/><rect x="10" y="82" width="80" height="10" fill="#4cc9f0"/></svg><div><div class="t">البنك</div><div class="s">أسلّفه ولا لأ؟</div></div></div>
+  <div class="a card user" id="b_u3" style="right:1280px;top:720px"><svg width="110" height="110" viewBox="0 0 100 100"><rect x="20" y="8" width="60" height="84" rx="6" fill="#ff9f1c"/><rect x="30" y="24" width="40" height="6" fill="#0d1a2b"/><rect x="30" y="40" width="40" height="6" fill="#0d1a2b"/><rect x="30" y="56" width="26" height="6" fill="#0d1a2b"/></svg><div><div class="t">الضرايب</div><div class="s">حقّنا كام؟</div></div></div>
+</div>
+
+<!-- ============ C: separate entity ============ -->
+<div class="scene" id="sC">
+  <div class="a center h2" id="c_t" style="top:110px">القاعدة الأولى: فلوس الشركة غير فلوس صاحبها</div>
+  <div class="a card" id="c_k" style="right:200px;top:330px;width:600px;height:440px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;border-color:var(--A)">
+    <svg width="160" height="160" viewBox="0 0 100 100"><circle cx="50" cy="32" r="20" fill="#2ec4b6"/><path d="M14 92 q36-62 72 0z" fill="#2ec4b6"/></svg>
+    <div style="font-size:54px;font-weight:800">جيب كريم</div><div class="p">بيته، عربيته، فلوسه الشخصية</div></div>
+  <div class="a" id="c_wall" style="left:948px;top:300px;width:24px;height:500px;border-radius:12px;background:repeating-linear-gradient(0deg,#8fa3bf 0 30px,#5f7391 30px 60px)"></div>
+  <div class="a card" id="c_d" style="left:200px;top:330px;width:600px;height:440px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;border-color:var(--E)">
+    <svg width="160" height="160" viewBox="0 0 100 100"><rect x="14" y="30" width="72" height="60" rx="6" fill="#a78bfa"/><rect x="26" y="44" width="14" height="14" fill="#0d1a2b"/><rect x="60" y="44" width="14" height="14" fill="#0d1a2b"/><rect x="42" y="66" width="16" height="24" fill="#0d1a2b"/><path d="M8 32 L50 8 L92 32z" fill="#7c5fe0"/></svg>
+    <div style="font-size:54px;font-weight:800">خزنة دلتا</div><div class="p">كيان مستقل له حساباته</div></div>
+  <div class="a" id="c_coin" style="left:560px;top:520px;width:90px;height:90px;border-radius:50%;background:#ffb703;color:#0d1a2b;font-size:40px;font-weight:800;display:flex;align-items:center;justify-content:center">ج</div>
+  <div class="a center" id="c_note" style="top:850px"><span class="chip" style="font-size:42px;padding:10px 36px">كريم أخد فلوس لبيته = <b style="color:var(--ok)">مسحوبات</b> ، مش <s style="color:var(--bad)">مصروف</s></span></div>
+</div>
+
+<!-- ============ D: the equation ============ -->
+<div class="scene" id="sD">
+  <div class="a center h2" id="d_t" style="top:100px">المعادلة المحاسبية</div>
+  <div class="a eqbox" id="d_A" style="right:110px;top:300px;width:520px;border-color:var(--A);background:#2ec4b614"><div class="t" style="color:var(--A)">الأصول</div><div class="s">اللي الشركة عندها</div></div>
+  <div class="a" id="d_items" style="right:110px;top:630px;width:520px;display:flex;flex-wrap:wrap;gap:14px;justify-content:center">
+    <span class="chip">البنك</span><span class="chip">الخزينة</span><span class="chip">البضاعة</span><span class="chip">الأثاث</span></div>
+  <div class="a op" id="d_eq" style="right:668px;top:360px">=</div>
+  <div class="a eqbox" id="d_L" style="right:780px;top:300px;width:440px;border-color:var(--L);background:#ff9f1c14"><div class="t" style="color:var(--L)">الخصوم</div><div class="s">جت من حد سلّفنا</div></div>
+  <div class="a op" id="d_plus" style="right:1252px;top:360px">+</div>
+  <div class="a eqbox" id="d_E" style="right:1350px;top:300px;width:470px;border-color:var(--E);background:#a78bfa14"><div class="t" style="color:var(--E)">حقوق الملكية</div><div class="s">جت من صاحبها</div></div>
+  <div class="a center p" id="d_q" style="top:230px;color:var(--txt)">الحاجات دي جت منين؟</div>
+  <svg class="a" id="d_scale" style="left:610px;top:680px" width="700" height="330" viewBox="-50 0 700 330">
+    <rect x="290" y="70" width="20" height="220" fill="#8fa3bf"/><rect x="200" y="290" width="200" height="22" rx="8" fill="#8fa3bf"/>
+    <g id="d_beam"><rect x="40" y="58" width="520" height="16" rx="8" fill="#eef3fa"/>
+      <line x1="60" y1="66" x2="60" y2="150" stroke="#eef3fa" stroke-width="4"/><line x1="540" y1="66" x2="540" y2="150" stroke="#eef3fa" stroke-width="4"/></g>
+    <g id="d_panL"><path d="M0 150 h120 a60 30 0 0 1 -120 0z" fill="#ff9f1c"/><text x="60" y="210" fill="#eef3fa" font-size="30" font-weight="800" text-anchor="middle" font-family="Cairo">خصوم + ملكية</text></g>
+    <g id="d_panR"><path d="M480 150 h120 a60 30 0 0 1 -120 0z" fill="#2ec4b6"/><text x="540" y="210" fill="#eef3fa" font-size="30" font-weight="800" text-anchor="middle" font-family="Cairo">أصول</text></g>
+    <circle cx="300" cy="66" r="16" fill="#ffb703"/>
+  </svg>
+</div>
+
+<!-- ============ E: Delta transactions ============ -->
+<div class="scene" id="sE">
+  <div class="a card" id="e_card" style="left:260px;right:260px;top:80px;height:170px;display:flex;align-items:center;gap:40px;padding:0 50px;border-color:#ffffff30">
+    <div id="e_no" style="flex:none;width:120px;height:120px;border-radius:24px;background:var(--cr);color:#0d1a2b;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1"><div style="font-size:26px;font-weight:700">عملية</div><div id="e_n" style="font-size:64px;font-weight:800">1</div></div>
+    <div id="e_desc" style="font-size:54px;font-weight:800"></div>
+  </div>
+  <div class="a" id="e_dots" style="left:0;right:0;top:262px;display:flex;justify-content:center;gap:18px"></div>
+  <div class="a panel" id="e_pA" style="right:80px;width:640px;border-color:var(--A)"><div class="hd" style="color:var(--A)">الأصول</div></div>
+  <div class="a op" id="e_eq" style="right:742px;top:500px">=</div>
+  <div class="a panel" id="e_pL" style="right:830px;width:420px;border-color:var(--L)"><div class="hd" style="color:var(--L)">الخصوم</div></div>
+  <div class="a op" id="e_plus" style="right:1272px;top:500px">+</div>
+  <div class="a panel" id="e_pE" style="right:1360px;width:520px;border-color:var(--E)"><div class="hd" style="color:var(--E)">حقوق الملكية</div></div>
+  <div class="a center" id="e_bal" style="top:900px;font-size:48px;font-weight:800"></div>
+</div>
+
+<!-- ============ F: debit / credit ============ -->
+<div class="scene" id="sF">
+  <div class="a center h2" id="f_t" style="top:90px">كلمتين هتسمعهم كتير</div>
+  <div class="a" id="f_dr" style="left:330px;top:250px;width:520px;text-align:center"><div style="font-size:120px;font-weight:800;color:var(--dr)">مدين</div><div class="p" id="f_drs" style="font-size:44px">= الشمال ←</div></div>
+  <div class="a" id="f_cr" style="right:330px;top:250px;width:520px;text-align:center"><div style="font-size:120px;font-weight:800;color:var(--cr)">دائن</div><div class="p" id="f_crs" style="font-size:44px">→ اليمين =</div></div>
+  <div class="a center p" id="f_note" style="top:610px;color:var(--txt)">مجرد اتجاهين · مش «حلو» و«وحش»</div>
+  <div class="a T" id="f_T" style="left:560px;top:430px;width:800px;height:520px">
+    <div class="ttl" style="font-size:56px">اسم الحساب</div>
+    <div class="bar" id="f_bar" style="top:98px;height:400px"></div>
+    <div class="lbl" style="left:110px;top:200px;font-size:72px;color:var(--dr)">مدين</div>
+    <div class="lbl" style="right:110px;top:200px;font-size:72px;color:var(--cr)">دائن</div>
+    <div class="lbl" style="left:130px;top:300px;font-size:38px;color:var(--mut)">(شمال)</div>
+    <div class="lbl" style="right:130px;top:300px;font-size:38px;color:var(--mut)">(يمين)</div>
+  </div>
+  <div class="a card rule" id="f_r1" style="left:200px;top:330px;border-color:var(--dr)"><div class="hd" style="color:var(--dr)">بيزيد في المدين (شمال)</div>
+    <div class="it">الأصول</div><div class="it">المصروفات</div><div class="it">المسحوبات</div></div>
+  <div class="a card rule" id="f_r2" style="right:200px;top:330px;border-color:var(--cr)"><div class="hd" style="color:var(--cr)">بيزيد في الدائن (يمين)</div>
+    <div class="it">الخصوم</div><div class="it">حقوق الملكية</div><div class="it">الإيرادات</div></div>
+  <div class="a center p" id="f_r3" style="top:900px;color:var(--txt)">واللي بيزيد في جهة، بيقل في الجهة التانية</div>
+</div>
+
+<!-- ============ G: Bank T account ============ -->
+<div class="scene" id="sG">
+  <div class="a center h2" id="g_t" style="top:70px">نملا حساب البنك بتاع دلتا</div>
+  <div class="a chip" id="g_hint" style="left:760px;top:190px;font-size:34px">البنك أصل: <b style="color:var(--dr)">يزيد شمال</b> · <b style="color:var(--cr)">يقل يمين</b></div>
+  <div class="a T" id="g_T" style="left:360px;top:270px;width:1200px;height:680px">
+    <div class="ttl" style="font-size:60px">حـ/ البنك</div>
+    <div class="bar" style="top:104px;height:560px"></div>
+    <div class="lbl" style="left:40px;top:110px;font-size:40px;color:var(--dr)">مدين</div>
+    <div class="lbl" style="right:40px;top:110px;font-size:40px;color:var(--cr)">دائن</div>
+    <div class="a ent" id="g_d1" style="left:120px;width:360px;top:190px"><div class="v num" style="font-size:66px;color:var(--dr)">300,000</div><div class="s" style="font-size:30px">إيداع كريم</div></div>
+    <div class="a ent" id="g_c1" style="right:120px;width:360px;top:170px"><div class="v num" style="font-size:56px;color:var(--cr)">20,000</div><div class="s" style="font-size:28px">للخزينة</div></div>
+    <div class="a ent" id="g_c2" style="right:120px;width:360px;top:290px"><div class="v num" style="font-size:56px;color:var(--cr)">60,000</div><div class="s" style="font-size:28px">أثاث</div></div>
+    <div class="a ent" id="g_c3" style="right:120px;width:360px;top:410px"><div class="v num" style="font-size:56px;color:var(--cr)">12,000</div><div class="s" style="font-size:28px">إيجار</div></div>
+    <div class="a" id="g_line" style="left:60px;right:60px;top:535px;height:4px;background:var(--mut)"></div>
+    <div class="a ent" id="g_sd" style="left:120px;width:360px;top:550px"><div class="v num" style="font-size:56px">300,000</div></div>
+    <div class="a ent" id="g_sc" style="right:120px;width:360px;top:550px"><div class="v num" style="font-size:56px">92,000</div></div>
+  </div>
+  <div class="a card" id="g_bal" style="left:660px;top:960px;width:600px;height:90px;display:flex;align-items:center;justify-content:center;gap:20px;font-size:42px;font-weight:800;border-color:var(--ok)">الرصيد: <span class="num" style="color:var(--ok)">208,000</span> مدين</div>
+  <!-- double entry -->
+  <div class="a T" id="g_T2" style="left:150px;top:300px;width:700px;height:380px">
+    <div class="ttl" style="font-size:52px">حـ/ مصروف الإيجار</div><div class="bar" style="top:94px;height:270px"></div>
+    <div class="ent" style="left:40px;width:280px;top:150px"><div class="v num" style="font-size:60px;color:var(--dr)">12,000</div><div class="s" style="font-size:28px">مدين</div></div></div>
+  <div class="a T" id="g_T3" style="right:150px;top:300px;width:700px;height:380px">
+    <div class="ttl" style="font-size:52px">حـ/ البنك</div><div class="bar" style="top:94px;height:270px"></div>
+    <div class="ent" style="right:40px;width:280px;top:150px"><div class="v num" style="font-size:60px;color:var(--cr)">12,000</div><div class="s" style="font-size:28px">دائن</div></div></div>
+  <svg class="a" id="g_arrow" style="left:760px;top:440px" width="400" height="80" viewBox="0 0 400 80"><path d="M10 40 H360" stroke="#eef3fa" stroke-width="8" stroke-dasharray="18 12"/><path d="M350 16 L392 40 L350 64z" fill="#eef3fa"/></svg>
+  <div class="a card" id="g_je" style="left:360px;right:360px;top:740px;padding:24px 50px;font-size:44px;font-weight:700;line-height:1.7">
+    <div>من حـ/ مصروف الإيجار <span class="num" style="color:var(--dr)">12,000</span></div>
+    <div style="padding-right:120px">إلى حـ/ البنك <span class="num" style="color:var(--cr)">12,000</span></div></div>
+  <div class="a center" id="g_rule" style="top:110px"><span class="chip" style="font-size:44px;padding:12px 40px;border-color:var(--ok)">القيد المزدوج: <b style="color:var(--dr)">مجموع المدين</b> = <b style="color:var(--cr)">مجموع الدائن</b></span></div>
+</div>
+
+<!-- ============ H: recap ============ -->
+<div class="scene" id="sH">
+  <div class="a center h2" id="h_t" style="top:90px">الخلاصة في 3 جمل</div>
+  <div class="a card recap" id="h_1" style="right:210px;top:260px"><div class="n" style="background:var(--A)">1</div>فلوس الشركة غير فلوس صاحبها</div>
+  <div class="a card recap" id="h_2" style="right:210px;top:440px"><div class="n" style="background:var(--E)">2</div>الأصول = الخصوم + حقوق الملكية</div>
+  <div class="a card recap" id="h_3" style="right:210px;top:620px"><div class="n" style="background:var(--cr)">3</div>مدين = شمال · دائن = يمين · ومدين كل قيد = دائنه</div>
+  <div class="a card" id="h_ex" style="left:310px;right:310px;top:820px;height:170px;display:flex;align-items:center;justify-content:center;gap:30px;font-size:48px;font-weight:800;border-color:var(--cr)">
+    <span style="color:var(--cr)">تمرينك:</span> ارسم حساب T للخزينة بتاعة دلتا، وطلّع رصيده</div>
+</div>
+
+<div id="hud">كورس المحاسبة · <b>الدرس 1</b></div>
+<div id="prog"></div>
+
+<script src="cues.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const C=window.CUES, D=window.DURS, TOTAL=window.TOTAL;
+const SCENES=[['sA','a1'],['sB','b1'],['sC','c1'],['sD','d1'],['sE','e1'],['sF','f1'],['sG','g1'],['sH','h1']];
+function ez(x){return x<=0?0:x>=1?1:1-Math.pow(1-x,3)}
+function io(x){return x<=0?0:x>=1?1:(x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2)}
+function P(t,a,d=.6){return ez((t-a)/d)}
+function show(id,t,a,{d=.6,dy=40,dx=0,s0=1,out=null,od=.4}={}){
+  const el=$(id); let e=P(t,a,d); let o=e;
+  if(out!==null){const q=P(t,out,od); o=e*(1-q);}
+  const sc=s0+(1-s0)*e;
+  el.style.opacity=o; el.style.transform=`translate(${dx*(1-e)}px,${dy*(1-e)}px) scale(${sc})`;
+  return e;
+}
+const at=(id,f=0)=>C[id]+f*D[id];
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+
+// ---- E data ----
+const TX=[
+ 'كريم حط 300,000 جنيه في البنك','سحبنا 20,000 من البنك للخزينة','شراء أثاث للمكتب 60,000 من البنك',
+ 'شراء مكاتب للبيع 80,000 آجل','بيع مكاتب 35,000 كاش (تكلفتها 20,000)','دفع إيجار 12,000 من البنك'];
+const ACC=[
+ {p:'e_pA',n:'البنك',     v:[300,280,220,220,220,208]},
+ {p:'e_pA',n:'الخزينة',   v:[0,20,20,20,55,55]},
+ {p:'e_pA',n:'الأثاث',    v:[0,0,60,60,60,60]},
+ {p:'e_pA',n:'المخزون',   v:[0,0,0,80,60,60]},
+ {p:'e_pL',n:'الموردين',  v:[0,0,0,80,80,80]},
+ {p:'e_pE',n:'رأس المال', v:[300,300,300,300,300,300]},
+ {p:'e_pE',n:'ربح البيع',  v:[0,0,0,0,15,15]},
+ {p:'e_pE',n:'مصروف الإيجار', v:[0,0,0,0,0,-12]},
+];
+const TOT={e_pA:[300,300,300,380,395,383],e_pL:[0,0,0,80,80,80],e_pE:[300,300,300,300,315,303]};
+const PC={e_pA:'var(--A)',e_pL:'var(--L)',e_pE:'var(--E)'};
+const rowsBy={e_pA:0,e_pL:0,e_pE:0};
+ACC.forEach(a=>{const r=document.createElement('div');r.className='row';r.style.top=(110+rowsBy[a.p]*86)+'px';rowsBy[a.p]++;
+ r.innerHTML=`<span>${a.n}</span><span class="v num"></span><span class="delta num"></span>`;$(a.p).appendChild(r);a.el=r;
+ a.first=a.v.findIndex(x=>x!==0);});
+for(const p in TOT){const d=document.createElement('div');d.className='tot';d.style.background=PC[p];d.innerHTML='<span>الإجمالي</span><span class="num"></span>';$(p).appendChild(d);TOT[p].el=d;}
+for(let i=0;i<6;i++){const d=document.createElement('div');d.id='dot'+i;d.style.cssText='width:150px;height:14px;border-radius:7px;background:#ffffff22';$('e_dots').appendChild(d);}
+const TK=i=>at('e'+(i+2),i==4?.42:.38);     // when accounts change for tx i
+const TT=i=>at('e'+(i+2),.8);               // when totals update
+function valAt(arr,t,T){ // arr indexed by tx; before tx0 change = 0
+  let v=0,prev=0,tk=-1;
+  for(let i=0;i<6;i++){ if(t>=T(i)){prev=(i==0?0:arr[i-1]);v=arr[i];tk=T(i);} }
+  if(tk<0) return 0;
+  return prev+(v-prev)*io((t-tk)/.9);
+}
+function renderE(t){
+  show('e_pA',t,C.e1+.3);show('e_eq',t,C.e1+.6);show('e_pL',t,C.e1+.8);show('e_plus',t,C.e1+1.1);show('e_pE',t,C.e1+1.3);
+  // current tx
+  let cur=-1; for(let i=0;i<6;i++) if(t>=C['e'+(i+2)]) cur=i;
+  const ce=$('e_card');
+  if(cur<0){ce.style.opacity=0;$('e_dots').style.opacity=0;}
+  else{const st=C['e'+(cur+2)];const e=P(t,st,.5);ce.style.opacity=e;ce.style.transform=`translateY(${-30*(1-e)}px)`;
+    $('e_n').textContent=cur+1;$('e_desc').textContent=TX[cur];$('e_dots').style.opacity=1;}
+  for(let i=0;i<6;i++){const d=$('dot'+i);const done=cur>=i;d.style.background=done?(i==cur?'var(--cr)':'var(--ok)'):'#ffffff22';}
+  ACC.forEach(a=>{
+    const v=valAt(a.v,t,TK);
+    const vis=a.first>=0&&t>=TK(a.first)-.3?P(t,TK(a.first)-.3,.5):0;
+    a.el.style.opacity=vis;a.el.style.transform=`translateX(${-30*(1-vis)}px)`;
+    a.el.children[1].textContent=fmt(v*1000);
+    a.el.children[1].style.color=v<0?'var(--bad)':'var(--txt)';
+    // delta chip
+    const ch=a.el.children[2];ch.style.opacity=0;
+    for(let i=0;i<6;i++){const prev=i==0?0:a.v[i-1];const dlt=a.v[i]-prev;if(!dlt)continue;
+      const tk=TK(i);if(t>=tk&&t<tk+3.2){const o=Math.min(P(t,tk,.3),1-P(t,tk+2.6,.6));
+        ch.style.opacity=o;ch.textContent=(dlt>0?'+':'−')+fmt(Math.abs(dlt)*1000);ch.style.background=dlt>0?'var(--ok)':'var(--bad)';
+        ch.style.transform=`translateY(${-14*P(t,tk,.6)}px)`;}}
+  });
+  for(const p in TOT){const v=valAt(TOT[p],t,TT);const el=TOT[p].el;el.children[1].textContent=fmt(v*1000);
+    el.style.transform=''; for(let i=0;i<6;i++){const tt=TT(i);if(t>=tt&&t<tt+.8){const k=Math.sin(Math.PI*(t-tt)/.8);el.style.transform=`scale(${1+.05*k})`;}}}
+  // balance line
+  const b=$('e_bal'); let k=-1; for(let i=0;i<6;i++) if(t>=TT(i)+.6) k=i;
+  if(k<0){b.style.opacity=0;}else{
+    b.style.opacity=1;
+    b.innerHTML=`<span class="num" style="color:var(--A)">${fmt(TOT.e_pA[k]*1000)}</span> = <span class="num" style="color:var(--L)">${fmt(TOT.e_pL[k]*1000)}</span> + <span class="num" style="color:var(--E)">${fmt(TOT.e_pE[k]*1000)}</span> <span style="color:var(--ok)">✓ متوازنة</span>`;
+  }
+  if(t>=C.e8){const e=P(t,C.e8,.6);for(let i=0;i<6;i++){const d=$('dot'+i);d.style.background='var(--ok)';d.style.transform=`scaleY(${1+e*.6})`;}
+    b.style.transform=`scale(${1+.12*Math.sin(Math.min(1,(t-C.e8)/1.2)*Math.PI)})`;}
+}
+function renderD(t){
+  show('d_t',t,C.d1+.2);
+  show('d_A',t,C.d2+.2,{s0:.8,dy:0});
+  [...$('d_items').children].forEach((c,i)=>{const e=P(t,at('d2',.35+i*.13),.4);c.style.opacity=e;c.style.display='inline-block';c.style.transform=`translateY(${20*(1-e)}px)`});
+  $('d_items').style.opacity=t>=C.d2?1:0;
+  show('d_q',t,at('d3',.05),{out:C.d4+.2});
+  show('d_eq',t,at('d3',.1),{s0:.4,dy:0});
+  show('d_L',t,at('d3',.55),{s0:.8,dy:0});
+  show('d_plus',t,at('d4',0),{s0:.4,dy:0});
+  show('d_E',t,at('d4',.35),{s0:.8,dy:0});
+  // scale
+  const e=show('d_scale',t,C.d5+.3,{dy:60});
+  const ang=-12*(1-io((t-at('d5',.55))/1.4));
+  $('d_beam').setAttribute('transform',`rotate(${ang} 300 66)`);
+  const r=ang*Math.PI/180, dy=240*Math.sin(r);
+  $('d_panL').setAttribute('transform',`translate(0 ${-dy})`);$('d_panR').setAttribute('transform',`translate(0 ${dy})`);
+}
+function renderF(t){
+  show('f_t',t,C.f1+.2,{out:C.f3});
+  show('f_dr',t,at('f1',.6),{s0:.6,dy:0,out:C.f3});show('f_cr',t,at('f1',.75),{s0:.6,dy:0,out:C.f3});
+  $('f_drs').style.opacity=P(t,at('f2',.15));$('f_crs').style.opacity=P(t,at('f2',.4));
+  show('f_note',t,at('f2',.7),{out:C.f3});
+  show('f_T',t,C.f3+.2,{out:C.f4,s0:.9});
+  $('f_bar').style.transform=`scaleY(${P(t,C.f3+.4,1)})`;$('f_bar').style.transformOrigin='top';
+  show('f_r1',t,C.f4+.3,{dx:-60,dy:0});show('f_r2',t,C.f5+.3,{dx:60,dy:0});
+  [...$('f_r1').querySelectorAll('.it')].forEach((c,i)=>{const e=P(t,at('f4',.35+i*.12),.4);c.style.opacity=e});
+  [...$('f_r2').querySelectorAll('.it')].forEach((c,i)=>{const e=P(t,at('f5',.12+i*.12),.4);c.style.opacity=e});
+  show('f_r3',t,at('f5',.72));
+}
+function renderG(t){
+  const out=C.g5;
+  show('g_t',t,C.g1+.2,{out});show('g_hint',t,at('g1',.45),{out});
+  show('g_T',t,C.g1+.6,{out,s0:.92});
+  show('g_d1',t,at('g2',.55),{dx:-80,dy:0});
+  show('g_c1',t,at('g3',.12),{dx:80,dy:0});show('g_c2',t,at('g3',.35),{dx:80,dy:0});show('g_c3',t,at('g3',.58),{dx:80,dy:0});
+  show('g_line',t,C.g4,{dy:0});show('g_sd',t,at('g4',.1));show('g_sc',t,at('g4',.3));
+  show('g_bal',t,at('g4',.55),{out,s0:.7,dy:0});
+  show('g_T2',t,at('g5',.35),{dx:-60,dy:0});show('g_T3',t,at('g5',.62),{dx:60,dy:0});show('g_arrow',t,at('g5',.5),{dy:0});
+  show('g_je',t,at('g5',.82));
+  show('g_rule',t,C.g6+.2,{s0:.7,dy:0});
+}
+function renderA(t){show('a_kick',t,.3);show('a_title',t,.6);show('a_sub',t,1.2);show('a_delta',t,C.a2+.1,{dy:60});}
+function renderB(t){show('b_q',t,C.b1+.1);
+  show('b_s1',t,at('b2',0),{s0:.7,dy:0});show('b_s2',t,at('b2',.45),{s0:.7,dy:0});
+  show('b_s3',t,at('b3',0),{s0:.7,dy:0});show('b_s4',t,at('b3',.4),{s0:.7,dy:0});
+  show('b_u1',t,at('b4',.15));show('b_u2',t,at('b4',.45));show('b_u3',t,at('b4',.72));}
+function renderC(t){show('c_t',t,C.c1+.1);show('c_k',t,at('c1',.45),{dx:60,dy:0});show('c_d',t,at('c1',.45),{dx:-60,dy:0});
+  show('c_wall',t,at('c1',.65),{dy:0,s0:.2});
+  const a=at('c2',.55),e=io((t-a)/1.6);const c=$('c_coin');c.style.opacity=t<a?0:1-P(t,a+1.7,.4);
+  c.style.left=(560+e*700)+'px';c.style.top=(520-Math.sin(e*Math.PI)*260)+'px';
+  show('c_note',t,at('c2',.72));}
+function renderH(t){show('h_t',t,C.h1+.1);show('h_1',t,at('h2',.02),{dx:-60,dy:0});show('h_2',t,at('h2',.25),{dx:-60,dy:0});show('h_3',t,at('h2',.5),{dx:-60,dy:0});show('h_ex',t,C.h3+.2,{s0:.8,dy:0});}
+const R={sA:renderA,sB:renderB,sC:renderC,sD:renderD,sE:renderE,sF:renderF,sG:renderG,sH:renderH};
+window.render=function(t){
+  SCENES.forEach(([s,first],i)=>{
+    const st=C[first]-.5, en=i+1<SCENES.length?C[SCENES[i+1][1]]-.5:TOTAL+5;
+    const o=Math.min(P(t,st,.5),1-P(t,en-.5,.5));
+    const el=$(s); el.style.opacity=o; el.style.display=o<=0?'none':'block';
+    if(o>0) R[s](t);
+  });
+  $('prog').style.width=(1920*Math.min(1,t/TOTAL))+'px';
+  $('hud').style.opacity=t<C.a2?0:1;
+};
+render(0);
+</script>
+</body></html>
