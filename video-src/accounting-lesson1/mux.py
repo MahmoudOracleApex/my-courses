@@ -6,7 +6,7 @@ ff = imageio_ffmpeg.get_ffmpeg_exe()
 args = [ff, "-y", "-i", os.path.join(here, "video-silent.mp4")]
 parts = []
 for i, sid in enumerate(tl["order"]):
-    args += ["-i", os.path.join(here, "audio", sid + ".mp3")]
+    args += ["-i", os.path.join(here, "audio-" + tl.get("voice","ar-SA-HamedNeural"), sid + ".mp3")]
     ms = int(tl["C"][sid] * 1000)
     parts.append(f"[{i+1}:a]aresample=44100,adelay={ms}|{ms}[s{i}]")
 n = len(tl["order"])
